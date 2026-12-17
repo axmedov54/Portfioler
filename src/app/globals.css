@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+/* Text and model side by side: desktops and phones turned sideways. Keep in sync with isWide() in stack-scene.ts. */
+@custom-variant wide {
+  @media (min-width: 64rem), (min-width: 40rem) and (orientation: landscape) { @slot; }
+}
+@custom-variant short { @media (max-height: 37.5rem) { @slot; } }
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+:root {
+  color-scheme: dark;
+  --bg: #080b12;
+  --panel: rgb(150 185 255 / 0.055);
+  --panel-strong: rgb(14 20 34 / 0.78);
+  --line: rgb(150 185 255 / 0.15);
+  --ink: #edf2fc;
+  --muted: #9dabc6;
+  --green: #3bff9e;
+  --blue: #5c9aff;
+  --danger: #ff8b94;
+  --pattern: rgb(92 154 255 / 0.15);
+  --spot: rgb(92 154 255 / 0.16);
+  --shadow: 0 24px 60px -24px rgb(0 0 0 / 0.7);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eef3fb;
+  --panel: rgb(255 255 255 / 0.66);
+  --panel-strong: rgb(255 255 255 / 0.84);
+  --line: rgb(20 50 120 / 0.16);
+  --ink: #0a1122;
+  --muted: #475572;
+  --green: #00774a;
+  --blue: #1550e6;
+  --danger: #b3192c;
+  --pattern: rgb(21 80 230 / 0.15);
+  --spot: rgb(21 80 230 / 0.1);
+  --shadow: 0 24px 50px -28px rgb(20 50 120 / 0.35);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-strong: var(--panel-strong);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-green: var(--green);
+  --color-blue: var(--blue);
+  --color-danger: var(--danger);
+  --color-neon: #3bff9e;
+  --color-night: #080b12;
+  --font-sans: var(--font-mona), system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
+  --breakpoint-xs: 26rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    background: var(--bg);
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 4px; }
+  ::selection { background: #3bff9e; color: #080b12; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+
+@layer components {
+  /* One family, two voices: the wide cut is reserved for headlines. */
+  .display {
+    font-stretch: 118%;
+    font-weight: 650;
+    letter-spacing: -0.032em;
+    line-height: 1.04;
+  }
+  .section-title { font-size: clamp(2rem, 4.4vw, 3.75rem); }
+  .shell { width: min(100% - 2.5rem, 78rem); margin-inline: auto; }
+
+  .glass {
+    position: relative;
+    isolation: isolate;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  /* Light that follows the pointer. Coordinates come from PointerEffects. */
+  [data-spot]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.35s;
+    pointer-events: none;
+  }
+  [data-spot]:hover::before { opacity: 1; }
+
+  .girih {
+    background: var(--pattern);
+    mask: url("/girih.svg") 0 0 / 104px;
+    -webkit-mask: url("/girih.svg") 0 0 / 104px;
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 60%, transparent);
+    padding: 0.8rem 1rem;
+    color: var(--ink);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field::placeholder { color: var(--muted); opacity: 0.8; }
+  .field:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--spot); }
+  .field[aria-invalid="true"] { border-color: var(--danger); }
+
+  /* Hero and scroll story */
+  .story { height: 440svh; }
+  .stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
+  .step { position: absolute; opacity: 0; visibility: hidden; }
+
+  .caret { animation: caret 1s steps(1) infinite; }
+}
+
+@keyframes caret { 50% { opacity: 0; } }
+
+/* Project previews settle into place as they are scrolled in. Reversible, no JS. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .settle {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+@keyframes settle {
+  from { transform: perspective(1200px) rotateX(9deg) translateY(50px) scale(0.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  .story { height: auto; }
+  .stage { position: relative; height: auto; overflow: visible; }
+  .story-steps { position: relative; }
+  .step { position: static; width: auto; max-width: none; margin: 0; opacity: 1; visibility: visible; }
+}
